@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/service/supabase-client";
 import TaskListItem from "@/app/components/taskItemList";
 import TaskCard from "@/app/components/taskCard";
+import { useDebounce } from "./components/useDebounce";
 
 
 export default function Home() {
@@ -16,7 +17,9 @@ export default function Home() {
   const [updatedTask, setUpdatedTask] = useState<Task | undefined>(undefined);
 
   const [completedFilter, setCompletedFilter] = useState<boolean | undefined>(undefined);
-  const [textFilter, setTextFilter] = useState<string>("");
+
+  const [textFilter, setTextFilter] = useState<string>(""); // TextFilter que atualiza enquanto o usuário escreve
+  const debouncedTextFilter = useDebounce(textFilter, 500); // TextFilter que apenas muda de valor após 500ms após parar de digitar
 
 
   const fetchTasks = async () => {
@@ -29,7 +32,7 @@ export default function Home() {
     }
 
     if (textFilter) {
-      query = query.ilike("title", `%${textFilter}%`);
+      query = query.ilike("title", `%${debouncedTextFilter}%`);
     }
 
     const { data, error } = await query;
@@ -41,11 +44,18 @@ export default function Home() {
     }
   }
 
+  // Pega a lista quando a página carrega
   useEffect(() => {
     fetchTasks();
   }, []);
 
+  // Pega nova lista após aplicar filtro
+  useEffect(() => {
+    fetchTasks();
+  }, [completedFilter, debouncedTextFilter]);
+
   const handleNewTask = async (newTask: Task) => {
+    console.log("Creating new task:", newTask);
     const {error} = await supabase
               .from("tasks")
               .insert({
@@ -59,7 +69,9 @@ export default function Home() {
     if (error) {
       console.error("Error creating task:", error);
     }
-
+    console.log("Tasks before creation:", tasks);
+    await fetchTasks();
+    console.log("Tasks after creation:", tasks);
     setIsTaskCard(false);
   };
 
@@ -79,6 +91,7 @@ export default function Home() {
       console.error("Error updating task:", error);
     }
 
+    await fetchTasks();
     setIsTaskCard(false);
     setIsUpdating(false);
   };
