@@ -1,28 +1,28 @@
-import { Task } from "@/entities/entity";
+import { Task, User } from "@/entities/entity";
 import { X } from "lucide-react";
 import { useState } from "react";
-import MiniCalendar from "./calendar";
+import MiniCalendar from "../calendar";
 
-interface TaskCardProps {
-  initialData?: Task;
-  handleSubmit: (curTask: Task) => Promise<void>;
+interface UserCardProps {
+  initialData?: User;
+  handleSubmit: (curUser: User) => Promise<void>;
   submitLabel: string;
   handleExit: () => void;
 }
 
-export default function TaskCard({ initialData, handleSubmit, submitLabel = "Criar", handleExit }: TaskCardProps) {
-    const [curTask, setCurTask] = useState<Task>({
+export default function UserCard({ initialData, handleSubmit, submitLabel = "Criar", handleExit }: UserCardProps) {
+    const [curUser, setCurUser] = useState<User>({
         id: initialData?.id || -1,
-        title: initialData?.title || "",
-        description: initialData?.description || "",
-        completed: initialData?.completed || false,
-        finishDate: initialData?.finishDate || "",
+        name: initialData?.name || "",
+        email: initialData?.email || "",
+        password: initialData?.password || "",
+        birthdate: initialData?.birthdate || "",
       });
 
     return (
         <form onSubmit={(e) => {
             e.preventDefault();
-            handleSubmit(curTask)
+            handleSubmit(curUser)
         }} className="fixed inset-0 z-50 flex items-start justify-center bg-black/40">
             <div className="bg-white rounded-lg shadow-lg p-6 w-[90%] max-w-md mt-[25vh]">
                 {/* Close Button */}
@@ -37,7 +37,7 @@ export default function TaskCard({ initialData, handleSubmit, submitLabel = "Cri
                 </div>
 
                 {/* Title */}
-                <h2 className="text-xl font-bold mb-4">{submitLabel == "Criar" ? "Nova" : "Atualizar"} Tarefa</h2>
+                <h2 className="text-xl font-bold mb-4">{submitLabel == "Criar" ? "Nova" : "Atualizar"} Usuário</h2>
 
                 {/* Input Fields */}
                 <div className="mb-10">
@@ -45,29 +45,38 @@ export default function TaskCard({ initialData, handleSubmit, submitLabel = "Cri
                         <input
                             className="border border-gray-300 rounded-md p-2 mb-3 w-full"
                             type="text"
-                            placeholder="Título"
-                            value={curTask.title}
+                            placeholder="Nome"
+                            value={curUser.name}
                             onChange={(e) =>
-                                setCurTask({ ...curTask, title: e.target.value })
+                                setCurUser({ ...curUser, name: e.target.value })
                             }
                             required
                         />
                         <input
                             className="border border-gray-300 rounded-md p-2 w-full"
                             type="text"
-                            placeholder="Descrição (opcional)"
-                            value={curTask.description}
+                            placeholder="email"
+                            value={curUser.email}
                             onChange={(e) =>
-                                setCurTask({ ...curTask, description: e.target.value })
+                                setCurUser({ ...curUser, email: e.target.value })
+                            }
+                        />
+                        <input
+                            className="border border-gray-300 rounded-md p-2 w-full"
+                            type="password"
+                            placeholder="senha"
+                            value={curUser.password}
+                            onChange={(e) =>
+                                setCurUser({ ...curUser, password: e.target.value })
                             }
                         />
                     </div>
 
                     <div className="flex flex-row gap-4">
-                        <div className="text-gray-600 text-xs"> Data de Finalização (opcional): </div>
+                        <div className="text-gray-600 text-xs"> Data de Nascimento: </div>
                         <MiniCalendar
-                            selectedDate={curTask.finishDate ? new Date(curTask.finishDate) : null}
-                            onDateChange={(date) => setCurTask({ ...curTask, finishDate: date?.toISOString() || "" })}
+                            selectedDate={curUser.birthdate ? new Date(curUser.birthdate) : null}
+                            onDateChange={(date) => setCurUser({ ...curUser, birthdate: date?.toISOString() || "" })}
                         />
                     </div>
                 </div>
