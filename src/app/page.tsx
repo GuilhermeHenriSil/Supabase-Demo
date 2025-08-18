@@ -1,11 +1,13 @@
 "use client"
 
-import Image from "next/image";
 import { Plus, Search } from "lucide-react"
 import { Task } from "@/entities/entity";
 import { useEffect, useState } from "react";
 import { supabase } from "@/service/supabase-client";
-import {TaskCard, TaskListItem} from "@/app/components/TaskComponents";
+import TaskListItem from "@/app/components/taskItemList";
+import TaskCard from "@/app/components/taskCard";
+
+
 export default function Home() {
   const [isTaskCard, setIsTaskCard] = useState<boolean>(false)
   const [isUpdating, setIsUpdating] = useState<boolean>(false)
