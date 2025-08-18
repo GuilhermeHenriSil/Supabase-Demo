@@ -7,6 +7,7 @@ import { supabase } from "@/service/supabase-client";
 import TaskListItem from "@/app/components/taskItemList";
 import TaskCard from "@/app/components/taskCard";
 import { useDebounce } from "./components/useDebounce";
+import MiniCalendar from "./components/calendar";
 
 
 export default function Home() {
@@ -21,6 +22,8 @@ export default function Home() {
   const [textFilter, setTextFilter] = useState<string>(""); // TextFilter que atualiza enquanto o usuário escreve
   const debouncedTextFilter = useDebounce(textFilter, 500); // TextFilter que apenas muda de valor após 500ms após parar de digitar
 
+  const [startDateFilter, setStartDateFilter] = useState<Date | null>(null);
+  const [endDateFilter, setEndDateFilter] = useState<Date | null>(null);
 
   const fetchTasks = async () => {
     let query = supabase
@@ -33,6 +36,14 @@ export default function Home() {
 
     if (textFilter) {
       query = query.ilike("title", `%${debouncedTextFilter}%`);
+    }
+
+    if (startDateFilter) {
+      query = query.gte("finishDate", startDateFilter.toISOString());
+    }
+
+    if (endDateFilter) {
+      query = query.lte("finishDate", endDateFilter.toISOString());
     }
 
     const { data, error } = await query;
@@ -52,10 +63,9 @@ export default function Home() {
   // Pega nova lista após aplicar filtro
   useEffect(() => {
     fetchTasks();
-  }, [completedFilter, debouncedTextFilter]);
+  }, [completedFilter, debouncedTextFilter, startDateFilter, endDateFilter]);
 
   const handleNewTask = async (newTask: Task) => {
-    console.log("Creating new task:", newTask);
     const {error} = await supabase
               .from("tasks")
               .insert({
@@ -69,9 +79,7 @@ export default function Home() {
     if (error) {
       console.error("Error creating task:", error);
     }
-    console.log("Tasks before creation:", tasks);
     await fetchTasks();
-    console.log("Tasks after creation:", tasks);
     setIsTaskCard(false);
   };
 
@@ -143,7 +151,7 @@ export default function Home() {
         </div>
 
         {/* Filtros */}
-        <div className="flex flex-row gap-4 w-full items-center px-[5vw] lg:px-[25vw] justify-start">
+        <div className="flex flex-row gap-4 w-full items-center px-[5vw] lg:px-[20vw] justify-start">
           <div className="relative flex items-center">
             <input
               type="text"
@@ -172,6 +180,22 @@ export default function Home() {
             <option value="true">Concluídas</option>
             <option value="false">Pendentes</option>
           </select>
+
+          <div>
+            <label htmlFor="startDateFilter">Procurar desde:</label>
+            <MiniCalendar
+              selectedDate={startDateFilter}
+              onDateChange={setStartDateFilter}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="endDateFilter">até:</label>
+            <MiniCalendar
+              selectedDate={endDateFilter}
+              onDateChange={setEndDateFilter}
+            />
+          </div>
         </div>
 
 
