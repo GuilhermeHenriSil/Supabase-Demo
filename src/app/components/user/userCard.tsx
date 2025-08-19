@@ -19,11 +19,16 @@ export default function UserCard({ initialData, handleSubmit, submitLabel = "Cri
         birthdate: initialData?.birthdate || "",
       });
 
+      const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+          e.preventDefault();
+
+          if (curUser.name && curUser.email && curUser.password && curUser.birthdate) {
+              handleSubmit(curUser);
+          }
+      };
+
     return (
-        <form onSubmit={(e) => {
-            e.preventDefault();
-            handleSubmit(curUser)
-        }} className="fixed inset-0 z-50 flex items-start justify-center bg-black/40">
+        <form onSubmit={onSubmit} className="fixed inset-0 z-50 flex items-start justify-center bg-black/40">
             <div className="bg-white rounded-lg shadow-lg p-6 w-[90%] max-w-md mt-[25vh]">
                 {/* Close Button */}
                 <div className="w-full flex justify-end">
@@ -53,13 +58,14 @@ export default function UserCard({ initialData, handleSubmit, submitLabel = "Cri
                             required
                         />
                         <input
-                            className="border border-gray-300 rounded-md p-2 w-full"
-                            type="text"
+                            className="border border-gray-300 rounded-md p-2 mb-3 w-full"
+                            type="email"
                             placeholder="email"
                             value={curUser.email}
                             onChange={(e) =>
                                 setCurUser({ ...curUser, email: e.target.value })
                             }
+                            required
                         />
                         <input
                             className="border border-gray-300 rounded-md p-2 w-full"
@@ -69,6 +75,7 @@ export default function UserCard({ initialData, handleSubmit, submitLabel = "Cri
                             onChange={(e) =>
                                 setCurUser({ ...curUser, password: e.target.value })
                             }
+                            required
                         />
                     </div>
 

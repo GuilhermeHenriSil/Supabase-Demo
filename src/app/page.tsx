@@ -143,7 +143,7 @@ export default function Home() {
           </div>
 
           <div>
-            <label htmlFor="startDateFilter">Procurar desde:</label>
+            <label htmlFor="startDateFilter">Procurar desde: </label>
             <MiniCalendar
               selectedDate={startDateFilter}
               onDateChange={setStartDateFilter}
@@ -151,7 +151,7 @@ export default function Home() {
           </div>
 
           <div>
-            <label htmlFor="endDateFilter">até:</label>
+            <label htmlFor="endDateFilter">até: </label>
             <MiniCalendar
               selectedDate={endDateFilter}
               onDateChange={setEndDateFilter}
